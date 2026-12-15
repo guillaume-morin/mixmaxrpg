@@ -1,0 +1,29 @@
+#ifndef MMR_APP_SETTINGS_H
+#define MMR_APP_SETTINGS_H
+
+/* ============================================================================
+ * app/settings.h -- player options, stored in settings.txt next to the save
+ * slots (one "key value" per line, unknown keys ignored):
+ *
+ *   last_slot 2        slot played last (highlighted on the slot screen)
+ *   music_volume 7     0..10
+ *   sound_volume 8     0..10 (sound effects)
+ *   fullscreen 0       0 / 1
+ * ========================================================================== */
+
+#include <stdbool.h>
+
+#define SETTINGS_VOLUME_MAX 10
+
+typedef struct {
+    int  last_slot;     /**< 0-based, -1 = none */
+    int  music_volume;  /**< 0..SETTINGS_VOLUME_MAX */
+    int  sound_volume;  /**< 0..SETTINGS_VOLUME_MAX */
+    bool fullscreen;
+} Settings;
+
+/** Defaults, then whatever `dir`/settings.txt contains. */
+void settings_load(Settings *s, const char *dir);
+void settings_save(const Settings *s, const char *dir);
+
+#endif

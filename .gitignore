@@ -1,0 +1,15 @@
+# Build output
+build/
+build-*/
+cmake-build-*/
+compile_commands.json
+
+# Local saves and screenshots from dev runs
+*.tmp
+screenshot.png
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp

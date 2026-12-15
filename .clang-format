@@ -1,0 +1,18 @@
+---
+# Same style as adlez: LLVM-derived, 4 spaces, K&R braces, 100 columns.
+Language: Cpp
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 100
+BreakBeforeBraces: Attach
+PointerAlignment: Right
+SortIncludes: false
+SpacesBeforeTrailingComments: 2
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: false
+AlignTrailingComments: true
+IncludeBlocks: Preserve
+MaxEmptyLinesToKeep: 1
+ReflowComments: false

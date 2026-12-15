@@ -1,0 +1,99 @@
+/* ============================================================================
+ * app/screen_options.c -- options, reached from the title screen.
+ *
+ *   +----------------------- Options ------------------------+
+ *   |  Music volume     [ - ]  ########--  [ + ]   8         |
+ *   |  Sound volume     [ - ]  ######----  [ + ]   6         |
+ *   |  Fullscreen       [  Off  ]                            |
+ *   |                     [ Back ]                           |
+ *   +--------------------------------------------------------+
+ *     [Arrows] Move   [Space] Select   [Esc] Back
+ *
+ * Every control is a button: the arrows move between them, Space presses.
+ * Changes apply at once (you hear the new volume) and are saved to
+ * settings.txt immediately.
+ * ========================================================================== */
+
+#include "app/screens.h"
+
+#include <stdio.h>
+
+#define WIN_X 44
+#define WIN_Y 30
+#define WIN_W 232
+#define WIN_H 104
+#define ROW_Y(i) (WIN_Y + 24 + (i) * 18)
+
+static void apply(App *app) {
+    app_apply_settings(app, true);
+    app_play(app, CUE_CLICK); /* lets the player hear the new sound volume */
+}
+
+static int clamp_volume(int v) {
+    return v < 0 ? 0 : (v > SETTINGS_VOLUME_MAX ? SETTINGS_VOLUME_MAX : v);
+}
+
+/* One volume row: [-] gauge [+] value. Returns the new value. */
+static void volume_row(App *app, int row, const char *label, int *value, const char *what) {
+    Ui *ui = &app->ui;
+    const int y = ROW_Y(row);
+    ui_text(ui, WIN_X + 12, y, label, COL_TEXT);
+
+    const Rect minus = rect_make(WIN_X + 104, y - 2, 16, 12);
+    const Rect plus  = rect_make(WIN_X + 186, y - 2, 16, 12);
+    if (ui_button(ui, minus, "-", *value > 0)) {
+        *value = clamp_volume(*value - 1);
+        apply(app);
+    }
+    if (ui_button(ui, plus, "+", *value < SETTINGS_VOLUME_MAX)) {
+        *value = clamp_volume(*value + 1);
+        apply(app);
+    }
+    char tip[64];
+    snprintf(tip, sizeof(tip), "Lower the %s volume.", what);
+    ui_tooltip(ui, minus, label, tip, COL_GOLD);
+    snprintf(tip, sizeof(tip), "Raise the %s volume.", what);
+    ui_tooltip(ui, plus, label, tip, COL_GOLD);
+
+    for (int i = 0; i < SETTINGS_VOLUME_MAX; i++) {
+        const Rect seg = rect_make(WIN_X + 124 + i * 6, y - 1, 5, 9);
+        ui_fill(ui, seg, COL_OUTLINE);
+        ui_fill(ui, rect_inset(seg, 1), i < *value ? COL_GOLD : C_RGB(20, 18, 48));
+    }
+    char buf[8];
+    snprintf(buf, sizeof(buf), "%d", *value);
+    ui_text_right(ui, WIN_X + WIN_W - 10, y, buf, *value ? COL_TEXT : COL_TEXT_DIM);
+}
+
+void screen_options_frame(App *app) {
+    Ui *ui = &app->ui;
+    screens_draw_backdrop(app, 150);
+
+    const Rect win = rect_make(WIN_X, WIN_Y, WIN_W, WIN_H);
+    ui_panel(ui, win, PANEL_WINDOW);
+    ui_text_centered(ui, rect_make(win.x, win.y + 6, win.w, 10), "Options", COL_GOLD);
+
+    volume_row(app, 0, "Music volume", &app->settings.music_volume, "music");
+    volume_row(app, 1, "Sound volume", &app->settings.sound_volume, "sound effects");
+
+    ui_text(ui, WIN_X + 12, ROW_Y(2), "Fullscreen", COL_TEXT);
+    const Rect toggle = rect_make(WIN_X + 104, ROW_Y(2) - 2, 48, 12);
+    if (ui_button(ui, toggle, app->settings.fullscreen ? "On" : "Off", true)) {
+        app->settings.fullscreen = !app->settings.fullscreen;
+        apply(app);
+    }
+    ui_tooltip(ui, toggle, "Fullscreen", "Switch between window and fullscreen.", COL_GOLD);
+
+    const Rect back = rect_make(win.x + (win.w - 72) / 2, win.y + win.h - 22, 72, 14);
+    ui_prefer_focus(ui, back);
+    const bool go_back = ui_button(ui, back, "Back", true);
+
+    static const char *const K[] = { "Arrows", "Space", "Esc" };
+    static const char *const L[] = { "Move", "Select", "Back" };
+    screens_draw_legend(app, 56, win.y + win.h + 8, K, L, 3);
+
+    if (go_back || input_pressed(app->input, ACTION_BACK)) {
+        app_play(app, CUE_CLICK);
+        app->screen = SCREEN_MENU;
+    }
+}
