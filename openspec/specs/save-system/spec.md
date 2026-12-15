@@ -55,7 +55,7 @@ Deleting a slot SHALL require two presses (Delete, then "Sure?") and SHALL remov
 - THEN the button reads "Sure?" and nothing is deleted yet
 
 ### Requirement: Settings
-`settings.txt` SHALL store the last slot played (highlighted on the slot screen), music volume and sound volume (0-10, defaults 6 and 8), fullscreen (default off), screen shake (default on), damage numbers (default on), damage meter (default off) and the damage meter mode (default damage). Missing keys SHALL take their default, so older files still load.
+`settings.txt` SHALL store the last slot played (highlighted on the slot screen), music volume and sound volume (0-10, defaults 6 and 8), fullscreen (default off), screen shake (default on), damage numbers (default on), damage meter (default off), auto-pick boons (default off) and the damage meter mode (default damage). Missing keys SHALL take their default, so older files still load.
 
 #### Scenario: Volume change
 - WHEN the player changes the music volume

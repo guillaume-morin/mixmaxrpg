@@ -8,6 +8,7 @@
  *   |  Screen shake     [  On   ]                            |
  *   |  Damage numbers   [  On   ]                            |
  *   |  Damage meter     [  Off  ]                            |
+ *   |  Auto-pick boons  [  Off  ]                            |
  *   |                     [ Back ]                           |
  *   +--------------------------------------------------------+
  *     [Arrows] Move   [Space] Select   [Esc] Back
@@ -22,10 +23,10 @@
 #include <stdio.h>
 
 #define WIN_X 44
-#define WIN_Y 10
+#define WIN_Y 8
 #define WIN_W 232
-#define WIN_H 150
-#define ROW_Y(i) (WIN_Y + 24 + (i) * 18)
+#define WIN_H 154
+#define ROW_Y(i) (WIN_Y + 24 + (i) * 16)
 
 static void apply(App *app) {
     app_apply_settings(app, true);
@@ -42,8 +43,8 @@ static void volume_row(App *app, int row, const char *label, int *value, const c
     const int y = ROW_Y(row);
     ui_text(ui, WIN_X + 12, y, label, COL_TEXT);
 
-    const Rect minus = rect_make(WIN_X + 104, y - 2, 16, 12);
-    const Rect plus  = rect_make(WIN_X + 186, y - 2, 16, 12);
+    const Rect minus = rect_make(WIN_X + 110, y - 2, 16, 12);
+    const Rect plus  = rect_make(WIN_X + 192, y - 2, 16, 12);
     if (ui_button(ui, minus, "-", *value > 0)) {
         *value = clamp_volume(*value - 1);
         apply(app);
@@ -59,7 +60,7 @@ static void volume_row(App *app, int row, const char *label, int *value, const c
     ui_tooltip(ui, plus, label, tip, COL_GOLD);
 
     for (int i = 0; i < SETTINGS_VOLUME_MAX; i++) {
-        const Rect seg = rect_make(WIN_X + 124 + i * 6, y - 1, 5, 9);
+        const Rect seg = rect_make(WIN_X + 130 + i * 6, y - 1, 5, 9);
         ui_fill(ui, seg, COL_OUTLINE);
         ui_fill(ui, rect_inset(seg, 1), i < *value ? COL_GOLD : C_RGB(20, 18, 48));
     }
@@ -72,7 +73,7 @@ static void volume_row(App *app, int row, const char *label, int *value, const c
 static void toggle_row(App *app, int row, const char *label, bool *value, const char *tip) {
     Ui *ui = &app->ui;
     ui_text(ui, WIN_X + 12, ROW_Y(row), label, COL_TEXT);
-    const Rect toggle = rect_make(WIN_X + 104, ROW_Y(row) - 2, 48, 12);
+    const Rect toggle = rect_make(WIN_X + 110, ROW_Y(row) - 2, 48, 12);
     if (ui_button(ui, toggle, *value ? "On" : "Off", true)) {
         *value = !*value;
         apply(app);
@@ -99,6 +100,8 @@ void screen_options_frame(App *app) {
                "Show floating damage and healing numbers over the fighters.");
     toggle_row(app, 5, "Damage meter", &app->settings.damage_meter,
                "Show damage, healing or absorbs per second for each member during a run.");
+    toggle_row(app, 6, "Auto-pick boons", &app->settings.auto_boon,
+               "After each boss, take one of the three boons at random instead of choosing.");
 
     const Rect back = rect_make(win.x + (win.w - 72) / 2, win.y + win.h - 22, 72, 14);
     ui_prefer_focus(ui, back);

@@ -335,6 +335,20 @@ static void drain_events(App *app) {
     }
 }
 
+/* Option "Auto-pick boons": choose one of the offered boons at random. The
+ * random draw is the app's, not the sim's, so the option never changes what
+ * the sim rolls afterwards. */
+static void auto_pick_boon(App *app) {
+    if (!app->settings.auto_boon || app->sim.run.phase != RUN_BOON_PICK) return;
+    const int choice = (int)SDL_rand(BAL_BOON_CHOICES);
+    const int boon   = app->sim.run.offer[choice];
+    if (!sim_pick_boon(&app->sim, choice)) return;
+    char buf[64]; /* a toast, since the "Floor N" banner follows right away */
+    snprintf(buf, sizeof(buf), "Boon: %s", def_boon(boon)->name);
+    app_toast(app, buf);
+    app_play(app, CUE_FLOOR);
+}
+
 void app_update(App *app, float dt) {
     fx_update(&app->fx, dt);
     combat_view_update(&app->view, dt);
@@ -352,6 +366,7 @@ void app_update(App *app, float dt) {
         const int steps = app_speed_multiplier(app);
         for (int i = 0; i < steps; i++) sim_tick(&app->sim, dt);
         drain_events(app);
+        auto_pick_boon(app);
 
         if (app->sim.run.phase == RUN_OVER) {
             app->over_timer += dt;

@@ -27,7 +27,7 @@ Each slot SHALL show either "Empty / New game", "Unreadable", or a summary: recr
 - THEN its card shows the recruited members, best floor, gold, runs, relics, play time and last saved date
 
 ### Requirement: Options screen
-Options SHALL provide music volume and sound volume (0-10, with - and + buttons) and four On/Off toggles: fullscreen (default Off), screen shake (default On), damage numbers (default On) and damage meter (default Off). Every change SHALL apply and be saved immediately.
+Options SHALL provide music volume and sound volume (0-10, with - and + buttons) and five On/Off toggles: fullscreen (default Off), screen shake (default On), damage numbers (default On), damage meter (default Off) and auto-pick boons (default Off). Every change SHALL apply and be saved immediately.
 
 #### Scenario: Fullscreen
 - WHEN the player presses the fullscreen toggle
@@ -70,6 +70,13 @@ After each boss, a modal SHALL show the 3 offered boons (icon, name, rarity, des
 #### Scenario: Draft
 - WHEN a boss wave is cleared
 - THEN the draft shows three boons and the fight waits for a choice
+
+### Requirement: Auto-pick boons
+When the auto-pick boons option is On, the draft SHALL NOT be shown: one of the three offered boons SHALL be taken at random as soon as the boss wave is cleared, and a toast SHALL name it. The random draw SHALL come from the presentation, not the simulation's random generator, so the option does not change later rolls.
+
+#### Scenario: Unattended run
+- WHEN auto-pick boons is On and a boss wave is cleared
+- THEN the next floor starts without waiting, a toast reads "Boon: <name>" and the boon appears in the Boons tooltip
 
 ### Requirement: Results screen
 1.2 s after a run ends, a summary SHALL show: wiped or retreated, floor reached, best floor, foes defeated, gold, XP, levels gained, relics found, time, and unspent skill points.

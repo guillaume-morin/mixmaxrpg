@@ -12,6 +12,7 @@
  *   screen_shake 1     0 / 1: the scene shakes on crits, boss kills, deaths
  *   damage_numbers 1   0 / 1: floating damage and healing numbers
  *   damage_meter 0     0 / 1: the per-member meter in the scene's corner
+ *   auto_boon 0        0 / 1: pick a random boon after each boss instead of asking
  *   meter_mode 0       0 damage, 1 healing, 2 absorbs (see damage_meter.h)
  * ========================================================================== */
 
@@ -28,6 +29,7 @@ typedef struct {
     bool screen_shake;
     bool damage_numbers;
     bool damage_meter;
+    bool auto_boon;
     int  meter_mode;    /**< MeterMode */
 } Settings;
 
