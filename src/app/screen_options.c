@@ -5,6 +5,9 @@
  *   |  Music volume     [ - ]  ########--  [ + ]   8         |
  *   |  Sound volume     [ - ]  ######----  [ + ]   6         |
  *   |  Fullscreen       [  Off  ]                            |
+ *   |  Screen shake     [  On   ]                            |
+ *   |  Damage numbers   [  On   ]                            |
+ *   |  Damage meter     [  Off  ]                            |
  *   |                     [ Back ]                           |
  *   +--------------------------------------------------------+
  *     [Arrows] Move   [Space] Select   [Esc] Back
@@ -19,9 +22,9 @@
 #include <stdio.h>
 
 #define WIN_X 44
-#define WIN_Y 30
+#define WIN_Y 10
 #define WIN_W 232
-#define WIN_H 104
+#define WIN_H 150
 #define ROW_Y(i) (WIN_Y + 24 + (i) * 18)
 
 static void apply(App *app) {
@@ -65,6 +68,18 @@ static void volume_row(App *app, int row, const char *label, int *value, const c
     ui_text_right(ui, WIN_X + WIN_W - 10, y, buf, *value ? COL_TEXT : COL_TEXT_DIM);
 }
 
+/* One On/Off row. */
+static void toggle_row(App *app, int row, const char *label, bool *value, const char *tip) {
+    Ui *ui = &app->ui;
+    ui_text(ui, WIN_X + 12, ROW_Y(row), label, COL_TEXT);
+    const Rect toggle = rect_make(WIN_X + 104, ROW_Y(row) - 2, 48, 12);
+    if (ui_button(ui, toggle, *value ? "On" : "Off", true)) {
+        *value = !*value;
+        apply(app);
+    }
+    ui_tooltip(ui, toggle, label, tip, COL_GOLD);
+}
+
 void screen_options_frame(App *app) {
     Ui *ui = &app->ui;
     screens_draw_backdrop(app, 150);
@@ -76,13 +91,14 @@ void screen_options_frame(App *app) {
     volume_row(app, 0, "Music volume", &app->settings.music_volume, "music");
     volume_row(app, 1, "Sound volume", &app->settings.sound_volume, "sound effects");
 
-    ui_text(ui, WIN_X + 12, ROW_Y(2), "Fullscreen", COL_TEXT);
-    const Rect toggle = rect_make(WIN_X + 104, ROW_Y(2) - 2, 48, 12);
-    if (ui_button(ui, toggle, app->settings.fullscreen ? "On" : "Off", true)) {
-        app->settings.fullscreen = !app->settings.fullscreen;
-        apply(app);
-    }
-    ui_tooltip(ui, toggle, "Fullscreen", "Switch between window and fullscreen.", COL_GOLD);
+    toggle_row(app, 2, "Fullscreen", &app->settings.fullscreen,
+               "Switch between window and fullscreen.");
+    toggle_row(app, 3, "Screen shake", &app->settings.screen_shake,
+               "Shake the battle scene on critical hits, boss kills and deaths.");
+    toggle_row(app, 4, "Damage numbers", &app->settings.damage_numbers,
+               "Show floating damage and healing numbers over the fighters.");
+    toggle_row(app, 5, "Damage meter", &app->settings.damage_meter,
+               "Show damage, healing or absorbs per second for each member during a run.");
 
     const Rect back = rect_make(win.x + (win.w - 72) / 2, win.y + win.h - 22, 72, 14);
     ui_prefer_focus(ui, back);

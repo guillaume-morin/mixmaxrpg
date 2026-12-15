@@ -3,8 +3,8 @@
  *
  *   +--------------------------------------------------------------+
  *   | Floor 3 - Wave 2/4   Boons 2                          (g) 4.3K |
- *   |                                          [x2] [Retreat]      |
- *   |                                                              |
+ *   | [Damage /s]                              [x2] [Retreat]      |
+ *   | Mage  1.2K  (meter, optional)                                |
  *   |        party  >>>                 <<<  foes                  |  scene
  *   |                                                              |
  *   +--------------+--------------+--------------+-----------------+
@@ -94,6 +94,15 @@ static void draw_run_controls(App *app) {
     }
     ui_tooltip(ui, retreat, "Retreat",
                "End the run now. You keep gold, XP and relics; boons are lost.", COL_TEXT);
+}
+
+/* Damage meter in the top-left corner of the scene, when turned on in Options. */
+static void draw_meter(App *app) {
+    if (!app->settings.damage_meter) return;
+    if (damage_meter_draw(&app->meter, &app->ui, &app->sim.run, 2, 14, &app->settings.meter_mode)) {
+        app_play(app, CUE_CLICK);
+        settings_save(&app->settings, app->slots.dir); /* remember the chosen mode */
+    }
 }
 
 /* --- Party cards ----------------------------------------------------------- */
@@ -223,7 +232,11 @@ void screen_run_frame(App *app) {
     combat_view_draw(&app->view, &app->sim, &app->art, &app->font, &app->fx, app->ui.r);
     draw_party_cards(app);
     draw_run_top_bar(app);
-    if (app->sim.run.phase == RUN_BOON_PICK) draw_boon_modal(app);
-    else draw_run_controls(app);
+    if (app->sim.run.phase == RUN_BOON_PICK) {
+        draw_boon_modal(app);
+    } else {
+        draw_run_controls(app);
+        draw_meter(app);
+    }
     handle_back(app);
 }

@@ -104,7 +104,7 @@ bool app_open_slot(App *app, int slot) {
         return false;
     }
     sim_load_guild(&app->sim, &g);
-    combat_view_reset(&app->view);
+    app_reset_run_view(app);
     app->slot         = slot;
     app->selected     = CLASS_WARRIOR;
     app->over_timer   = 0;
@@ -190,6 +190,16 @@ void app_apply_settings(App *app, bool save) {
 
 /* --- Small services -------------------------------------------------------- */
 
+void app_reset_run_view(App *app) {
+    combat_view_reset(&app->view);
+    damage_meter_reset(&app->meter);
+}
+
+static ViewOptions view_options(const App *app) {
+    return (ViewOptions){ .screen_shake   = app->settings.screen_shake,
+                          .damage_numbers = app->settings.damage_numbers };
+}
+
 int app_speed_multiplier(const App *app) {
     return SPEEDS[app->speed_index];
 }
@@ -237,7 +247,7 @@ static void setup_demo(App *app, const char *demo) {
     if (strcmp(demo, "guild") == 0) return;
 
     sim_start_run(sim);
-    combat_view_reset(&app->view);
+    app_reset_run_view(app);
     app->screen = SCREEN_RUN;
     /* Fast-forward so the scene is mid-fight. */
     const float dt = 1.0f / 60.0f;
@@ -253,7 +263,8 @@ static void setup_demo(App *app, const char *demo) {
         }
         sim_tick(sim, dt);
         if (sim->run.phase == RUN_OVER) break;
-        events_clear(&sim->events);
+        SimEvent ev; /* the meter has numbers to show in the demo */
+        while (events_pop(&sim->events, &ev)) damage_meter_on_event(&app->meter, &ev);
     }
     events_clear(&sim->events);
     if (strcmp(demo, "results") == 0) {
@@ -316,8 +327,10 @@ void app_shutdown(App *app) {
 static void drain_events(App *app) {
     SimEvent ev;
     while (events_pop(&app->sim.events, &ev)) {
+        damage_meter_on_event(&app->meter, &ev);
         if (app->screen == SCREEN_RUN) {
-            app_play(app, combat_view_on_event(&app->view, &app->fx, &app->sim, &ev));
+            app_play(app, combat_view_on_event(&app->view, &app->fx, &app->sim, &ev,
+                                               view_options(app)));
         }
     }
 }

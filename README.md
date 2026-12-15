@@ -92,9 +92,9 @@ To build only the rules and the tools (fast, no SDL): `-DMMR_BUILD_GAME=OFF`.
 
 ### How to play
 
-1. **Title screen**: **Play** opens the 3 save slots (continue one, start a new game in an empty one, or delete one). **Options** sets music volume, sound volume and fullscreen.
+1. **Title screen**: **Play** opens the 3 save slots (continue one, start a new game in an empty one, or delete one). **Options** sets music volume, sound volume, fullscreen, screen shake, damage numbers and the damage meter.
 2. **Guild**: pick a member on the left. Click skill nodes to spend skill points (1 per level). Buy weapon and armor upgrades with gold. Then **Start run**.
-3. **Run**: the party fights on its own. Every floor is 3 waves plus a boss. After each boss, **choose 1 of 3 boons**: they last for the run and multiply together.
+3. **Run**: the party fights on its own. Turn on the **damage meter** in Options to see each member's damage, healing or absorbs per second in the corner (press its header to switch). Every floor is 3 waves plus a boss. After each boss, **choose 1 of 3 boons**: they last for the run and multiply together.
 4. The run ends when the party wipes or you **Retreat**. Gold, XP and relics are always kept; only boons are lost.
 5. New members join when the party first reaches a floor: Priest at 2, Mage at 4, Rogue at 7.
 
@@ -106,7 +106,7 @@ The game uses only three kinds of keys (or a gamepad: d-pad, South button, East 
 | Space / Enter | Press the focused button |
 | Esc | Back: guild or slot screen to the title, title to quit. During a run, Esc twice ends the run |
 
-Everything is a button you can reach: party members, skills, gear upgrades, Reset, Start run, game speed, Retreat (press it twice), boon cards, save slots and their Delete button (twice), the option controls. Relics and party cards can be focused too, to read their tooltip: the focused element always shows its tooltip. The first arrow press only shows the focus; the next ones move it.
+Everything is a button you can reach: party members, skills, gear upgrades, Reset, Start run, game speed, Retreat (press it twice), boon cards, the damage meter header, save slots and their Delete button (twice), the option controls. Relics and party cards can be focused too, to read their tooltip: the focused element always shows its tooltip. The first arrow press only shows the focus; the next ones move it.
 
 The mouse works everywhere as well: clicking presses a button, hovering shows tooltips and moves the focus. The window close button quits from anywhere (and saves).
 
@@ -121,7 +121,7 @@ Dev only: `MMR_DEBUG=1 ./build/bin/MinMaxRPG` enables **F1** (adds gold and skil
 - 16 boons (draft 1 of 3, rares included) and 8 relics (boss drops, permanent)
 - Light gear (weapon and armor), levels, autosave
 - Title screen and 3 save slots (with summary: floor, gold, runs, relics, play time, last saved)
-- Options: music volume, sound volume, fullscreen (saved in `settings.txt`)
+- Options: music volume, sound volume, fullscreen, screen shake, damage numbers, damage meter (saved in `settings.txt`)
 - Original chiptune soundtrack: 4 looping songs (title, guild, battle, boss), written as text in `src/sound/music_data.c` and synthesised at startup. `make music` exports them as WAV files
 - Not yet: guild prestige, meta perks, offline progress, music, settings menu
 

@@ -64,10 +64,17 @@ typedef struct {
     float     time;
 } CombatView;
 
+/** Player options that change the feedback (openspec/specs/screens, "Options"). */
+typedef struct {
+    bool screen_shake;   /**< shake the scene on crits, boss kills and deaths */
+    bool damage_numbers; /**< floating damage and healing numbers */
+} ViewOptions;
+
 void combat_view_reset(CombatView *v);
 void combat_view_update(CombatView *v, float dt);
 /** Turn one sim event into feedback; returns the sound to play. */
-SoundCue combat_view_on_event(CombatView *v, Fx *fx, const Sim *sim, const SimEvent *ev);
+SoundCue combat_view_on_event(CombatView *v, Fx *fx, const Sim *sim, const SimEvent *ev,
+                              ViewOptions opts);
 void combat_view_draw(const CombatView *v, const Sim *sim, const Art *art, const Font *font,
                       const Fx *fx, SDL_Renderer *r);
 

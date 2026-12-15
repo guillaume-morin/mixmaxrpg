@@ -25,6 +25,7 @@ typedef enum {
     EV_DAMAGE,      /**< target took `amount` damage; `tag` = source tag or -1 */
     EV_HEAL,        /**< target healed `amount` */
     EV_SHIELD,      /**< target gained `amount` shield */
+    EV_ABSORB,      /**< target's shield absorbed `amount`; actor = who gave it */
     EV_STATUS,      /**< tag `tag` applied to target */
     EV_DIED,        /**< target died */
     EV_WAVE_START,  /**< `value` = wave number; `crit` = 1 if boss wave */

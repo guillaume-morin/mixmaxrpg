@@ -17,6 +17,7 @@
  * ========================================================================== */
 
 #include "app/combat_view.h"
+#include "app/damage_meter.h"
 #include "app/settings.h"
 #include "app/slots.h"
 #include "gfx/art.h"
@@ -55,6 +56,7 @@ typedef struct App {
 
     Sim        sim;
     CombatView view;
+    DamageMeter meter;
 
     ScreenId   screen;
     Slots      slots;
@@ -94,6 +96,8 @@ void app_go(App *app, ScreenId screen);
 bool app_open_slot(App *app, int slot);
 /** Save, close the slot and return to the main menu. */
 void app_close_slot(App *app);
+/** Clear the battle scene and the damage meter for a new run. */
+void app_reset_run_view(App *app);
 /** Push volumes / fullscreen to the platform and write settings.txt. */
 void app_apply_settings(App *app, bool save);
 

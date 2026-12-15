@@ -140,7 +140,7 @@ There are 3 save slots, chosen from the title screen. The open slot saves automa
 
 Saves made before the game was renamed (in the old `incremental` folder) are copied to the MinMaxRPG folder the first time it starts; the old folder is left untouched as a backup.
 
-`settings.txt` holds the options (music and sound volume from 0 to 10, fullscreen) and the last slot played. Delete it to reset the options.
+`settings.txt` holds the options (music and sound volume from 0 to 10, fullscreen, screen shake, damage numbers, damage meter and its mode) and the last slot played. Delete it to reset the options.
 
 To start a slot over, delete it from the Save slots screen (D, then the slot number twice). A save from the first version (`save.txt`) is moved to slot 1 automatically.
 

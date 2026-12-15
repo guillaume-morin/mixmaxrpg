@@ -67,3 +67,10 @@ Each boss kill SHALL have a 25% chance to grant one random relic the guild does 
 #### Scenario: All relics owned
 - WHEN a boss dies and the guild owns all 8 relics
 - THEN no relic drops
+
+### Requirement: Event attribution
+Every damage, healing and shield-absorb event caused by the party SHALL name the member responsible, so the presentation can credit it: Burn and Bleed ticks to the member who applied them, and shield absorbs to the member who gave the shield. Attribution SHALL NOT change combat results.
+
+#### Scenario: Burn tick
+- WHEN a Burn applied by the Mage ticks on a foe
+- THEN the damage event names the Mage as its source

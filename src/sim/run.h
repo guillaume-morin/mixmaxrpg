@@ -38,6 +38,7 @@ typedef struct {
     float       timer;       /**< counts up to stats.interval */
     float       bless_timer;
     float       bless_bonus;
+    int         shield_giver; /**< ally who gave the current shield (damage meter) */
     MemberStats stats;
 } Ally;
 
@@ -57,6 +58,8 @@ typedef struct {
     int   bleed_stacks;
     Num   bleed_dmg;    /**< per stack per tick */
     float dot_timer;
+    int   burn_src;     /**< ally who applied the burn / bleed (damage meter) */
+    int   bleed_src;
     float chill_timer;
     float mark_timer;
     float mark_bonus;

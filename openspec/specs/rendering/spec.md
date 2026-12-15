@@ -48,7 +48,7 @@ The scene SHALL show the party on the left facing right (Warrior in front) and u
 - THEN two status pips in the Burn and Mark colours show under its HP bar
 
 ### Requirement: Combat feedback
-Sim events SHALL drive the feedback: floating numbers (damage, crits in yellow with "!", healing, gold, level ups), attack lunges, hit flashes, particles, screen shake on crits, boss kills and deaths, and banners (floor start, boss, member falls, relic found, member joins, run over).
+Sim events SHALL drive the feedback: floating numbers (damage, crits in yellow with "!", healing, gold, level ups), attack lunges, hit flashes, particles, screen shake on crits, boss kills and deaths, and banners (floor start, boss, member falls, relic found, member joins, run over). Screen shake and the damage and healing numbers SHALL follow their Options toggles.
 
 #### Scenario: Critical hit
 - WHEN a member lands a crit

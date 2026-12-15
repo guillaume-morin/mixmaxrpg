@@ -104,7 +104,12 @@ static UnitAnim *anim_for(CombatView *v, Side side, int i) {
     return (i >= 0 && i < BAL_MAX_FOES) ? &v->foe[i] : NULL;
 }
 
-SoundCue combat_view_on_event(CombatView *v, Fx *fx, const Sim *sim, const SimEvent *ev) {
+static void shake(Fx *fx, ViewOptions opts, float magnitude) {
+    if (opts.screen_shake) fx_shake(fx, magnitude);
+}
+
+SoundCue combat_view_on_event(CombatView *v, Fx *fx, const Sim *sim, const SimEvent *ev,
+                              ViewOptions opts) {
     char buf[48];
     int  x = 0, y = 0, w = 0, h = 0;
     if (ev->target >= 0) unit_rect(sim, ev->target_side, ev->target, &x, &y, &w, &h);
@@ -126,21 +131,23 @@ SoundCue combat_view_on_event(CombatView *v, Fx *fx, const Sim *sim, const SimEv
             c = COL_CRIT;
             strncat(buf, "!", sizeof(buf) - strlen(buf) - 1);
         }
-        spawn_float(v, cx, (float)y - 4.0f, buf, c);
+        if (opts.damage_numbers) spawn_float(v, cx, (float)y - 4.0f, buf, c);
         if (ev->tag < 0 || ev->crit) {
             fx_burst(fx, cx, (float)y + (float)h * 0.5f, ev->crit ? 10 : 4, c.r, c.g, c.b, 50.0f);
         }
-        if (ev->crit) fx_shake(fx, 1.5f);
+        if (ev->crit) shake(fx, opts, 1.5f);
         if (ev->tag == TAG_BURN || ev->tag == TAG_BLEED) return CUE_NONE;
         return ev->crit ? CUE_CRIT : CUE_HIT;
     }
     case EV_HEAL:
         if (ev->amount >= 1.0) {
             num_format(buf, sizeof(buf), ev->amount);
-            spawn_float(v, cx, (float)y - 4.0f, buf, COL_HEAL);
+            if (opts.damage_numbers) spawn_float(v, cx, (float)y - 4.0f, buf, COL_HEAL);
             fx_burst(fx, cx, (float)y + 8.0f, 6, 139, 216, 125, 30.0f);
             return CUE_HEAL;
         }
+        return CUE_NONE;
+    case EV_ABSORB:
         return CUE_NONE;
     case EV_SHIELD:
         fx_burst(fx, cx, (float)y + 8.0f, 6, 150, 205, 250, 35.0f);
@@ -155,10 +162,10 @@ SoundCue combat_view_on_event(CombatView *v, Fx *fx, const Sim *sim, const SimEv
         if (ev->target_side == SIDE_FOE) {
             v->foe[ev->target].fade = 0.45f;
             fx_burst(fx, cx, (float)y + (float)h * 0.5f, ev->value ? 40 : 14, 248, 240, 224, 70.0f);
-            if (ev->value) fx_shake(fx, 4.0f);
+            if (ev->value) shake(fx, opts, 4.0f);
             return CUE_FOE_DIED;
         }
-        fx_shake(fx, 3.0f);
+        shake(fx, opts, 3.0f);
         snprintf(buf, sizeof(buf), "%s falls!", def_class((ClassId)ev->target)->name);
         combat_view_banner(v, buf, COL_DMG_TAKEN);
         return CUE_ALLY_DIED;

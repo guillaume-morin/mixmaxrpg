@@ -27,11 +27,28 @@ Each slot SHALL show either "Empty / New game", "Unreadable", or a summary: recr
 - THEN its card shows the recruited members, best floor, gold, runs, relics, play time and last saved date
 
 ### Requirement: Options screen
-Options SHALL provide music volume and sound volume (0-10, with - and + buttons) and a fullscreen toggle, applied and saved immediately.
+Options SHALL provide music volume and sound volume (0-10, with - and + buttons) and four On/Off toggles: fullscreen (default Off), screen shake (default On), damage numbers (default On) and damage meter (default Off). Every change SHALL apply and be saved immediately.
 
 #### Scenario: Fullscreen
 - WHEN the player presses the fullscreen toggle
 - THEN the window switches to fullscreen and the setting is saved
+
+#### Scenario: Calm battle scene
+- WHEN screen shake and damage numbers are both Off
+- THEN crits, boss kills and deaths no longer shake the scene, and no damage or healing numbers float up
+- AND gold, level-up and status labels still appear
+
+### Requirement: Damage meter
+When the damage meter option is On, the run screen SHALL show a small window in the top-left corner of the battle scene with one row per member in the run: the member's name, a bar in its class colour sized against the top row, and a value per second, sorted from highest to lowest. The header SHALL be a button cycling three modes: Damage /s (damage dealt, Burn and Bleed credited to whoever applied them), Healing /s (effective healing, overhealing excluded) and Absorbs /s (damage soaked by shields, credited to whoever gave the shield). Values SHALL be run totals divided by the run's combat time, reset when a run starts, and counted even while the meter is hidden. The chosen mode SHALL be saved. The meter SHALL be hidden during the boon draft.
+
+#### Scenario: Turning the meter on
+- WHEN the player sets Damage meter to On and starts a run
+- THEN the meter shows Damage /s with the highest dealer on top
+
+#### Scenario: Switching mode
+- WHEN the player focuses the meter header and presses Space
+- THEN the meter switches to Healing /s and the Priest's healing is listed
+- AND the next run opens on Healing /s
 
 ### Requirement: Guild screen
 The guild screen SHALL show: the four members (locked ones with their unlock floor), the selected member's level, XP, skill points and stats, its skill tree (ranks, locks, "+1" when rankable), weapon and armor upgrades with their costs, owned relics, and a Start run button.

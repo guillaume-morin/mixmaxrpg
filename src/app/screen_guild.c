@@ -291,7 +291,7 @@ static void draw_bottom(App *app) {
     ui_prefer_focus(ui, start);
     if (ui_button(ui, start, "Start run", true)) {
         if (sim_start_run(&app->sim)) {
-            combat_view_reset(&app->view);
+            app_reset_run_view(app);
             app->over_timer = 0;
             app_go(app, SCREEN_RUN);
             app_play(app, CUE_FLOOR);

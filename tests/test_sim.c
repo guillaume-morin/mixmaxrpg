@@ -192,6 +192,47 @@ static void test_run_commands(void) {
     CHECK(s.run.phase == RUN_IDLE);
 }
 
+/* The damage meter relies on every ally-side event naming who did it. */
+static void test_event_attribution(void) {
+    Sim s;
+    sim_init(&s, 3);
+    s.guild.best_floor = 9;
+    bool unused[CLASS_COUNT];
+    guild_update_unlocks(&s.guild, unused);
+    for (int c = 0; c < CLASS_COUNT; c++) {
+        s.guild.members[c].level         = 14 - 2 * c;
+        s.guild.members[c].skill_rank[0] = 3;
+        s.guild.members[c].skill_rank[1] = 1;
+        s.guild.members[c].skill_rank[2] = 2;
+    }
+    CHECK(sim_start_run(&s));
+    int bad = 0, dots = 0, absorbs = 0, heals = 0;
+    const float dt = 1.0f / 60.0f;
+    for (int i = 0; i < 60 * 300 && s.run.phase != RUN_OVER; i++) {
+        if (s.run.phase == RUN_BOON_PICK) sim_pick_boon(&s, 0);
+        sim_tick(&s, dt);
+        SimEvent ev;
+        while (events_pop(&s.events, &ev)) {
+            const bool by_ally = ev.actor_side == SIDE_ALLY;
+            const bool valid   = ev.actor >= 0 && ev.actor < CLASS_COUNT;
+            if (ev.kind == EV_DAMAGE && by_ally) {
+                if (!valid) bad++;
+                if (ev.tag == TAG_BURN || ev.tag == TAG_BLEED) dots++;
+            } else if (ev.kind == EV_ABSORB) {
+                if (!by_ally || !valid || ev.amount <= 0) bad++;
+                absorbs++;
+            } else if (ev.kind == EV_HEAL) {
+                if (!by_ally || !valid) bad++;
+                heals++;
+            }
+        }
+    }
+    CHECK(bad == 0);
+    CHECK(dots > 0);
+    CHECK(absorbs > 0);
+    CHECK(heals > 0);
+}
+
 static void test_progression_unlocks(void) {
     /* With plenty of free upgrades the guild must reach the Priest floor. */
     Sim s;
@@ -263,6 +304,7 @@ int main(void) {
         { "stats_stacking",      test_stats_stacking },
         { "run_determinism",     test_run_determinism },
         { "run_commands",        test_run_commands },
+        { "event_attribution",   test_event_attribution },
         { "progression_unlocks", test_progression_unlocks },
         { "save_roundtrip",      test_save_roundtrip },
     };

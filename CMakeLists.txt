@@ -162,6 +162,7 @@ if(MMR_BUILD_GAME)
         src/app/screen_menu.c
         src/app/screen_slots.c
         src/app/combat_view.c
+        src/app/damage_meter.c
         src/app/screen_guild.c
         src/app/screen_run.c
         src/app/screen_results.c

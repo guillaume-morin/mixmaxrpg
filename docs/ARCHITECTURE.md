@@ -34,7 +34,7 @@ Why it matters: rules can be unit-tested and balanced headless, replays are dete
 | `src/platform/` | Ported from adlez: `renderer` (+ mouse → internal pixel mapping), `input` (+ mouse, game-specific actions), `audio` (+ throttled play), `sprite`, `fx`, `stb_impl` |
 | `src/gfx/` | `font` (5×8 bitmap font from string art), `art` + `art_data` (sprites as string art, adlez tileset), `palette` (named colours) |
 | `src/ui/` | Immediate-mode widgets: button, panel, bar, text, tooltip, modal, and keyboard focus (spatial navigation) |
-| `src/app/` | `app` (orchestrator, saving, sounds, music choice, screen flow), `slots` (3 save slots), `settings` (options file), `screen_options`, `combat_view` (live scene), `screen_menu`, `screen_slots`, `screen_guild`, `screen_run`, `screen_results` |
+| `src/app/` | `app` (orchestrator, saving, sounds, music choice, screen flow), `slots` (3 save slots), `settings` (options file), `screen_options`, `combat_view` (live scene), `damage_meter` (per-member meter, fed by sim events), `screen_menu`, `screen_slots`, `screen_guild`, `screen_run`, `screen_results` |
 | `src/sim/` | Game rules: `sim` (facade, phases), `combat`, `stats`, `guild`, `save`, `events`, `rng`, `num`, `balance.h` (all tuning knobs) |
 | `src/sound/` | `music` (song text parser + validator + chiptune synth), `music_data` (the 4 songs as text). Pure C, no SDL, own library `minmaxrpg_sound` |
 | `src/sim/data/` | Content tables: `classes.c` (classes + skill trees), `enemies.c`, `loot.c` (boons + relics) |

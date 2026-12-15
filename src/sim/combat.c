@@ -139,6 +139,8 @@ static void damage_ally(Sim *sim, int c, Num dmg, int foe) {
         const Num absorbed = a->shield < rest ? a->shield : rest;
         a->shield -= absorbed;
         rest      -= absorbed;
+        sim_emit(sim, EV_ABSORB, SIDE_ALLY, a->shield_giver, SIDE_ALLY, c, absorbed, TAG_SHIELD, 0,
+                 false);
     }
     a->hp -= rest;
     sim_emit(sim, EV_DAMAGE, SIDE_FOE, foe, SIDE_ALLY, c, dmg, -1, 0, false);
@@ -157,6 +159,7 @@ static void give_shield(Sim *sim, int giver, int target) {
     Ally       *t = &sim->run.allies[target];
     const Num amount = t->stats.max_hp * BAL_SHIELD_FRAC * g->stats.tag_power[TAG_SHIELD];
     t->shield += amount;
+    t->shield_giver = giver;
     if (t->shield > t->stats.max_hp) t->shield = t->stats.max_hp;
     sim_emit(sim, EV_SHIELD, SIDE_ALLY, giver, SIDE_ALLY, target, amount, TAG_SHIELD, 0, false);
 }
@@ -181,6 +184,7 @@ static void apply_foe_statuses(Sim *sim, int c, int i, Num base_dmg) {
                                                                   : f->burn_stacks + n;
         const Num per = base_dmg * BAL_BURN_DMG_FRAC * s->tag_power[TAG_BURN];
         if (per > f->burn_dmg) f->burn_dmg = per;
+        f->burn_src = c;
         sim_emit(sim, EV_STATUS, SIDE_ALLY, c, SIDE_FOE, i, n, TAG_BURN, f->burn_stacks, false);
     }
     n = roll_stacks(sim, s->tag_chance[TAG_BLEED]);
@@ -189,6 +193,7 @@ static void apply_foe_statuses(Sim *sim, int c, int i, Num base_dmg) {
                                                                      : f->bleed_stacks + n;
         const Num per = base_dmg * BAL_BLEED_DMG_FRAC * s->tag_power[TAG_BLEED];
         if (per > f->bleed_dmg) f->bleed_dmg = per;
+        f->bleed_src = c;
         sim_emit(sim, EV_STATUS, SIDE_ALLY, c, SIDE_FOE, i, n, TAG_BLEED, f->bleed_stacks, false);
     }
     if (roll_stacks(sim, s->tag_chance[TAG_CHILL]) > 0) {
@@ -317,10 +322,10 @@ static void tick_dots(Sim *sim, int i) {
     Foe *f = &sim->run.foes[i];
     const double mark = f->mark_timer > 0 ? 1.0 + f->mark_bonus : 1.0;
     if (f->burn_stacks > 0) {
-        damage_foe(sim, i, f->burn_stacks * f->burn_dmg * mark, -1, TAG_BURN, false);
+        damage_foe(sim, i, f->burn_stacks * f->burn_dmg * mark, f->burn_src, TAG_BURN, false);
     }
     if (f->alive && f->bleed_stacks > 0) {
-        damage_foe(sim, i, f->bleed_stacks * f->bleed_dmg * mark, -1, TAG_BLEED, false);
+        damage_foe(sim, i, f->bleed_stacks * f->bleed_dmg * mark, f->bleed_src, TAG_BLEED, false);
         f->bleed_stacks--;
         if (f->bleed_stacks == 0) f->bleed_dmg = 0;
     }
