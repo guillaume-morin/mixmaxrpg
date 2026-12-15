@@ -9,6 +9,49 @@ This folder holds two things:
 
 ---
 
+## Quick play
+
+Never used a terminal or GitHub before? Follow these steps exactly.
+
+### 1. Install the tools
+
+**macOS:** open Terminal (search "Terminal" in Spotlight) and type:
+
+```sh
+xcode-select --install
+```
+
+Click "Install" when prompted. This gives you `git`, a C compiler and `make`. Then install CMake, either with [Homebrew](https://brew.sh) (`brew install cmake`) or from [cmake.org](https://cmake.org/download/).
+
+**Linux (Ubuntu/Debian):** open a terminal and type:
+
+```sh
+sudo apt update && sudo apt install git build-essential cmake \
+    libasound2-dev libpulse-dev libx11-dev libxext-dev libxrandr-dev \
+    libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxkbcommon-dev \
+    libwayland-dev libdecor-0-dev libgl1-mesa-dev libdrm-dev libgbm-dev
+```
+
+**Windows:** install [git](https://git-scm.com/download/win), [CMake](https://cmake.org/download/) and [Visual Studio](https://visualstudio.microsoft.com/) with the "Desktop development with C++" workload, then `make` with `winget install ezwinports.make`. Open a **Developer PowerShell for Visual Studio** for step 2, and type `make run` instead of `./play.sh`.
+
+### 2. Download and play
+
+```sh
+git clone https://github.com/guillaume-morin/mixmaxrpg.git
+cd mixmaxrpg
+./play.sh
+```
+
+That's it. The script gets the latest code, builds, and starts the game. The first build downloads and compiles SDL3, so it takes a few minutes; later starts take seconds.
+
+Your saves live outside this folder and are never affected by updates (see [INSTALL.md](INSTALL.md#where-the-save-file-is) for the exact place).
+
+### 3. Update
+
+From now on, just run `./play.sh` from inside the `mixmaxrpg` folder.
+
+---
+
 ## Prototype
 
 ### Build and run
